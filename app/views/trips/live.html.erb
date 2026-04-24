@@ -1,3 +1,4 @@
+<% category_labels = { "sightseeing" => "観光", "food" => "食事", "stay" => "宿泊", "transport" => "移動", "other" => "その他" } %>
 <div class="min-h-screen bg-[#F4F1EB] pb-16">
   <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
     <%= link_to trip_path(@trip, tab: "schedule"), class: "text-sm text-[#8B7355]" do %>
@@ -20,7 +21,7 @@
             <p class="text-sm font-bold text-[#1B2A4A]"><%= spot.name %></p>
             <p class="text-xs text-[#8B7355]">
               <%= spot.start_time.strftime("%H:%M") %>
-              <% if spot.category.present? %>・<%= spot.category %><% end %>
+              <% if spot.category.present? %>・<%= category_labels[spot.category] || spot.category %><% end %>
             </p>
           </div>
         </div>
