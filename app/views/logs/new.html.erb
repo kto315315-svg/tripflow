@@ -1,0 +1,108 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "キャンセル", trip_path(@trip, tab: "log"), class: "text-sm text-[#8B7355]" %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]">新規ログ</h1>
+    <div class="w-16"></div>
+  </div>
+
+  <div class="px-4 py-5">
+    <%= form_with model: [@trip, @log], class: "space-y-5" do |f| %>
+
+      <% if @log.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+          <% @log.errors.full_messages.each do |msg| %>
+            <p class="text-xs text-red-600"><%= msg %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# 写真追加 %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">写真（最大10枚）</label>
+        <label class="mt-2 flex flex-col items-center justify-center w-full h-32 bg-white border-2 border-dashed border-[#DDD8CE] rounded-2xl cursor-pointer">
+          <p class="text-xs text-[#C4BFB5]">タップして写真を追加</p>
+          <%= f.file_field :photos, multiple: true, accept: "image/*",
+            class: "hidden",
+            onchange: "previewPhotos(this)" %>
+        </label>
+        <div id="photo-preview" class="flex gap-2 mt-2 flex-wrap"></div>
+      </div>
+
+      <%# タイトル %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">タイトル</label>
+        <%= f.text_field :title, placeholder: "例：美ら海水族館に行ってきた！",
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+      </div>
+
+      <%# 本文 %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">体験の記録</label>
+        <%= f.text_area :body, placeholder: "今日の感想や思い出を書いてみよう...",
+          rows: 5,
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5] resize-none" %>
+      </div>
+
+      <%# 日付・場所 %>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-[#8B7355] tracking-wider">日付</label>
+          <%= f.date_field :date,
+            min: @trip.start_date, max: @trip.end_date,
+            value: @log.date || @trip.start_date,
+            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#8B7355] tracking-wider">場所（任意）</label>
+          <%= f.text_field :location, placeholder: "本部町",
+            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+        </div>
+      </div>
+
+      <%# 金額・カテゴリー %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">金額（任意）</label>
+        <%= f.number_field :amount, min: 0, placeholder: "2,600",
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">カテゴリー</label>
+        <div class="flex gap-2 mt-2 flex-wrap">
+          <% [["観光", "sightseeing"], ["食事", "food"], ["アクティビティ", "activity"], ["宿泊", "stay"], ["その他", "other"]].each do |label, value| %>
+            <label class="cursor-pointer">
+              <%= f.radio_button :category, value, class: "hidden peer", id: "log_category_#{value}" %>
+              <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold px-3 py-1.5 rounded-full block">
+                <%= label %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <%= f.submit "投稿する",
+        class: "w-full bg-[#1B2A4A] text-white font-bold py-3 rounded-xl text-sm cursor-pointer mt-2" %>
+
+    <% end %>
+  </div>
+
+</div>
+
+<script>
+  function previewPhotos(input) {
+    const preview = document.getElementById('photo-preview');
+    preview.innerHTML = '';
+    Array.from(input.files).slice(0, 10).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.className = 'w-20 h-20 object-cover rounded-xl border border-[#EAE6DC]';
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+</script>

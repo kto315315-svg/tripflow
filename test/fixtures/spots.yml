@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  date: 2026-04-23
+  start_time: 2026-04-23 08:26:17
+  duration: 1
+  category: MyString
+  cost: 1
+  location_url: MyString
+  trip: one
+
+two:
+  name: MyString
+  date: 2026-04-23
+  start_time: 2026-04-23 08:26:17
+  duration: 1
+  category: MyString
+  cost: 1
+  location_url: MyString
+  trip: two

@@ -1,0 +1,81 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "← 戻る", trip_path(@trip), class: "text-sm text-[#8B7355]" %>
+    <div>
+      <h1 class="text-sm font-bold text-[#1B2A4A] text-center">持ち物・予約チェック</h1>
+      <p class="text-xs text-[#8B7355] text-center"><%= @trip.name %></p>
+    </div>
+    <p class="text-xs font-bold text-[#1B2A4A]">
+      <%= @checklist_items.count(&:done) %>/<%= @checklist_items.count %>
+    </p>
+  </div>
+
+  <%# 進捗バー %>
+  <% total = @checklist_items.count %>
+  <% done = @checklist_items.count(&:done) %>
+  <div class="h-1 bg-[#EAE6DC] overflow-hidden">
+    <div class="h-1 bg-[#1B2A4A] transition-all"
+      style="width: <%= total > 0 ? (done.to_f / total * 100).round : 0 %>%"></div>
+  </div>
+
+  <div class="px-3 py-4">
+
+    <%# 項目追加フォーム %>
+    <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-4">
+      <%= form_with model: [@trip, @checklist_item], class: "space-y-3" do |f| %>
+        <div class="flex gap-2">
+          <%= f.text_field :content, placeholder: "項目を追加...",
+            class: "flex-1 bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+          <%= f.submit "+ 追加",
+            class: "bg-[#1B2A4A] text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer whitespace-nowrap" %>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <% [["予約・手配", "booking"], ["持ち物", "items"], ["その他", "other"]].each do |label, value| %>
+            <label class="cursor-pointer">
+              <%= f.radio_button :category, value, class: "hidden peer" %>
+              <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold px-3 py-1.5 rounded-full block">
+                <%= label %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# カテゴリーごとに表示 %>
+    <% labels = { "booking" => "予約・手配", "items" => "持ち物", "other" => "その他" } %>
+    <% @checklist_items.group_by(&:category).each do |category, items| %>
+      <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">
+        <%= labels[category] || category %>
+      </p>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] px-4 py-1 mb-4">
+        <% items.each do |item| %>
+          <div class="flex items-center gap-3 py-2.5 border-b border-[#F4F1EB] last:border-none">
+            <%# チェックボックス（フォームで送信） %>
+            <%= form_with model: [@trip, item], method: :patch, class: "flex-shrink-0" do |f| %>
+              <%= f.check_box :done, checked: item.done,
+                onchange: "this.form.submit()",
+                class: "w-4 h-4 rounded accent-[#1B2A4A] cursor-pointer" %>
+              <%= f.hidden_field :content, value: item.content %>
+              <%= f.hidden_field :category, value: item.category %>
+            <% end %>
+            <span class="text-sm flex-1 <%= item.done ? 'line-through text-[#C4BFB5]' : 'text-[#1B2A4A]' %>">
+              <%= item.content %>
+            </span>
+            <%= button_to "×", trip_checklist_item_path(@trip, item), method: :delete,
+              class: "text-xs text-[#C4BFB5] bg-transparent border-none cursor-pointer" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @checklist_items.empty? %>
+      <div class="text-center py-12">
+        <p class="text-[#8B7355] text-sm">まだ項目がありません</p>
+      </div>
+    <% end %>
+
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "キャンセル", trip_path(@trip, tab: "info"), class: "text-sm text-[#8B7355]" %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]">情報を追加</h1>
+    <div class="w-16"></div>
+  </div>
+
+  <div class="px-4 py-5">
+    <%= form_with model: [@trip, @document], class: "space-y-5" do |f| %>
+
+      <% if @document.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+          <% @document.errors.full_messages.each do |msg| %>
+            <p class="text-xs text-red-600"><%= msg %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# カテゴリー選択 — ここで何の情報を追加するか決める %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">種類</label>
+        <div class="flex gap-2 mt-2">
+          <% [["フライト", "flight"], ["ホテル", "hotel"], ["レンタカー", "car_rental"], ["その他", "other"]].each do |label, value| %>
+            <label class="cursor-pointer flex-1">
+              <%= f.radio_button :category, value,
+                class: "hidden peer",
+                id: "doc_category_#{value}",
+                onchange: "updateLabels('#{value}')" %>
+              <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold py-2 rounded-xl block text-center">
+                <%= label %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
+      <%# タイトル — カテゴリーによって入力例が変わる %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">名称</label>
+        <%= f.text_field :title,
+          placeholder: "例：ANA 996 / Hotel Ocean View",
+          id: "doc_title",
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+      </div>
+
+      <%# 補足情報 — フライトなら時刻、ホテルなら予約番号など %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider" id="detail_label">補足情報（任意）</label>
+        <%= f.text_field :detail,
+          placeholder: "例：08:30発 / 予約番号: ABC123",
+          id: "doc_detail",
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+      </div>
+
+      <%# 日付 %>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-[#8B7355] tracking-wider" id="date_label">日付</label>
+          <%= f.date_field :date,
+            value: @trip.start_date,
+            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+        </div>
+        <div id="end_date_wrapper">
+          <label class="text-xs font-semibold text-[#8B7355] tracking-wider">終了日（任意）</label>
+          <%= f.date_field :end_date,
+            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+        </div>
+      </div>
+
+      <%# メモ %>
+      <div>
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider">メモ（任意）</label>
+        <%= f.text_area :memo,
+          placeholder: "確認番号・注意事項など",
+          rows: 3,
+          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5] resize-none" %>
+      </div>
+
+      <%= f.submit "追加する",
+        class: "w-full bg-[#1B2A4A] text-white font-bold py-3 rounded-xl text-sm cursor-pointer" %>
+
+    <% end %>
+  </div>
+</div>
+
+<%# カテゴリーに応じてラベルと入力例を動的に変える %>
+<script>
+  const configs = {
+    flight:   { date: "出発日", detail: "時刻（例：08:30発）" },
+    hotel:    { date: "チェックイン", detail: "予約番号（任意）" },
+    car_rental: { date: "受取日", detail: "会社名・予約番号（任意）" },
+    other:    { date: "日付", detail: "補足情報（任意）" }
+  };
+
+  function updateLabels(category) {
+    const cfg = configs[category] || configs.other;
+    document.getElementById('date_label').textContent = cfg.date;
+    document.getElementById('detail_label').textContent = cfg.detail;
+  }
+</script>

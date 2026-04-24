@@ -1,0 +1,91 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "← 戻る", trip_path(@trip), class: "text-sm text-[#8B7355]" %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]"><%= @trip.name %></h1>
+    <%= link_to "+ 追加", new_trip_spot_path(@trip),
+      class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full" %>
+  </div>
+
+  <%# 予算バッジ %>
+  <div class="px-4 pt-3 pb-1 flex items-center justify-between">
+    <p class="text-xs font-semibold text-[#8B7355] tracking-widest">TIMELINE</p>
+    <span class="text-xs font-bold px-3 py-1 rounded-full"
+      style="background: #FDF3DC; color: #92640A">
+      ¥<%= @trip.total_spent.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+    </span>
+  </div>
+
+  <div class="px-3 py-2">
+    <% if @spots.any? %>
+      <%# 日付ごとにグループ化 %>
+      <% @spots.group_by(&:date).each do |date, spots| %>
+
+        <%# 日付の区切り %>
+        <p class="text-xs font-semibold text-[#8B7355] py-2 mt-2">
+          Day <%= (date - @trip.start_date).to_i + 1 %> —
+          <%= date.strftime("%-m月%-d日（%a）") %>
+        </p>
+
+        <%# タイムライン %>
+        <div class="relative pl-6">
+          <div class="absolute left-2 top-0 bottom-0 w-px bg-[#EAE6DC]"></div>
+
+          <% spots.each do |spot| %>
+            <% if spot.category == "transport" %>
+              <%# 移動枠（グレー） %>
+              <div class="relative mb-2">
+                <div class="absolute -left-4 top-3 w-2.5 h-2.5 rounded-full bg-[#C4BFB5] border-2 border-[#F4F1EB]"></div>
+                <div class="bg-[#EAE6DC] rounded-lg px-3 py-2">
+                  <div class="flex justify-between items-center">
+                    <div>
+                      <p class="text-xs font-semibold text-[#8B7355]"><%= spot.name %></p>
+                      <p class="text-xs text-[#C4BFB5]">約<%= spot.duration %>分</p>
+                    </div>
+                    <p class="text-xs text-[#C4BFB5]">¥<%= spot.cost || 0 %></p>
+                  </div>
+                </div>
+              </div>
+            <% else %>
+              <%# 通常の予定枠 %>
+              <div class="relative mb-2">
+                <div class="absolute -left-4 top-3 w-2.5 h-2.5 rounded-full border-2 border-[#F4F1EB]"
+                  style="background-color: <%= spot.category == 'sightseeing' ? '#2D7A5F' : spot.category == 'food' ? '#C9A84C' : spot.category == 'stay' ? '#3b82f6' : '#8B5CF6' %>">
+                </div>
+                <%= link_to edit_trip_spot_path(@trip, spot),
+                  class: "block bg-white rounded-xl border border-[#EAE6DC] px-3 py-2.5" do %>
+                  <div class="flex justify-between items-center">
+                    <div>
+                      <p class="text-sm font-bold text-[#1B2A4A]"><%= spot.name %></p>
+                      <p class="text-xs text-[#8B7355] mt-0.5">
+                        <%= spot.start_time.strftime("%H:%M") %>
+                        <% if spot.duration.present? %>
+                          〜<%= (spot.start_time + spot.duration.minutes).strftime("%H:%M") %>
+                        <% end %>
+                        ・ <%= spot.category %>
+                      </p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xs font-semibold text-[#8B7355]">¥<%= spot.cost || 0 %></p>
+                      <% if spot.location_url.present? %>
+                        <p class="text-xs text-[#2D7A5F] mt-0.5">地図 →</p>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-16">
+        <p class="text-[#8B7355] text-sm mb-4">予定がまだありません</p>
+        <%= link_to "+ 最初の予定を追加", new_trip_spot_path(@trip),
+          class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl" %>
+      </div>
+    <% end %>
+  </div>
+
+</div>

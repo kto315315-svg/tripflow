@@ -1,0 +1,124 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "← 戻る", trip_path(@trip), class: "text-sm text-[#8B7355]" %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]">予算管理</h1>
+    <div class="w-10"></div>
+  </div>
+
+  <div class="px-3 py-4">
+
+    <%# 信号機アラート %>
+    <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
+        style="background: <%= @trip.budget_percentage < 50 ? '#C8DDD5' : @trip.budget_percentage < 80 ? '#FDF3DC' : '#FDECEA' %>">
+        <div class="w-4 h-4 rounded-full"
+          style="background: <%= @trip.budget_percentage < 50 ? '#2D7A5F' : @trip.budget_percentage < 80 ? '#C9A84C' : '#C0392B' %>">
+        </div>
+      </div>
+      <div class="flex-1">
+        <p class="text-sm font-bold"
+          style="color: <%= @trip.budget_percentage < 50 ? '#1A5C3A' : @trip.budget_percentage < 80 ? '#92640A' : '#991b1b' %>">
+          <%= @trip.budget_percentage < 50 ? '余裕あり！このペースで大丈夫です' : @trip.budget_percentage < 80 ? 'そろそろ注意して使いましょう' : '予算オーバー！支出を見直して' %>
+        </p>
+        <p class="text-xs text-[#8B7355] mt-0.5">
+          残り ¥<%= @trip.remaining_budget.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+          ・ <%= @trip.budget_percentage %>% 使用
+        </p>
+        <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden mt-2">
+          <div class="h-1.5 rounded-full transition-all"
+            style="width: <%= [@trip.budget_percentage, 100].min %>%;
+                   background: <%= @trip.budget_percentage < 50 ? '#2D7A5F' : @trip.budget_percentage < 80 ? '#C9A84C' : '#C0392B' %>">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# 円グラフ用データ（カテゴリー別） %>
+    <% category_totals = @trip.expenses.group(:category).sum(:amount) %>
+    <% if category_totals.any? %>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+        <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-3">— カテゴリー別支出 —</p>
+        <% colors = { "food" => "#C9A84C", "transport" => "#1B2A4A", "stay" => "#3b82f6", "souvenir" => "#8B5CF6", "other" => "#C4BFB5" } %>
+        <% labels = { "food" => "食費", "transport" => "交通費", "stay" => "宿泊費", "souvenir" => "お土産", "other" => "その他" } %>
+        <% category_totals.each do |cat, amount| %>
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-2.5 h-2.5 rounded-full flex-shrink-0"
+              style="background: <%= colors[cat] || '#C4BFB5' %>"></div>
+            <span class="text-xs text-[#666] flex-1"><%= labels[cat] || cat %></span>
+            <span class="text-xs font-semibold text-[#1B2A4A]">
+              ¥<%= amount.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# 割り勘 %>
+    <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+      <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 割り勘 —</p>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-2xl font-black text-[#1B2A4A]">
+            ¥<%= (@trip.total_spent.to_f / @trip.pax).round.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+          </p>
+          <p class="text-xs text-[#8B7355]">1人あたり（現在の支出）</p>
+        </div>
+        <p class="text-sm text-[#8B7355]"><%= @trip.pax %>名で割り勘</p>
+      </div>
+    </div>
+
+    <%# 支出を記録するフォーム %>
+    <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 支出を記録 —</p>
+    <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+      <%= form_with model: [@trip, @expense], class: "space-y-3" do |f| %>
+        <% if @expense.errors.any? %>
+          <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+            <% @expense.errors.full_messages.each do |msg| %>
+              <p class="text-xs text-red-600"><%= msg %></p>
+            <% end %>
+          </div>
+        <% end %>
+        <%= f.number_field :amount, min: 1, placeholder: "金額を入力...",
+          class: "w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+        <div class="flex gap-2 flex-wrap">
+          <% [["交通", "transport"], ["食費", "food"], ["宿泊", "stay"], ["お土産", "souvenir"], ["その他", "other"]].each do |label, value| %>
+            <label class="cursor-pointer">
+              <%= f.radio_button :category, value, class: "hidden peer" %>
+              <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold px-3 py-1.5 rounded-full block">
+                <%= label %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+        <%= f.text_field :memo, placeholder: "メモ（任意）",
+          class: "w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+        <%= f.submit "記録する",
+          class: "w-full bg-[#1B2A4A] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer" %>
+      <% end %>
+    </div>
+
+    <%# 支出一覧 %>
+    <% if @expenses.any? %>
+      <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 支出履歴 —</p>
+      <% @expenses.each do |expense| %>
+        <div class="bg-white rounded-xl border border-[#EAE6DC] px-4 py-3 mb-2 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-[#1B2A4A]">
+              ¥<%= expense.amount.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+            </p>
+            <p class="text-xs text-[#8B7355]">
+              <%= { "food" => "食費", "transport" => "交通費", "stay" => "宿泊費", "souvenir" => "お土産", "other" => "その他" }[expense.category] %>
+              <% if expense.memo.present? %> ・ <%= expense.memo %><% end %>
+            </p>
+          </div>
+          <%= button_to "削除", trip_expense_path(@trip, expense), method: :delete,
+            data: { turbo_confirm: "削除しますか？" },
+            class: "text-xs text-red-400 bg-transparent border-none cursor-pointer" %>
+        </div>
+      <% end %>
+    <% end %>
+
+  </div>
+</div>

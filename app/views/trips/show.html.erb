@@ -1,0 +1,440 @@
+<% active_tab = params[:tab] || "schedule" %>
+<% category_labels = { "sightseeing" => "観光", "food" => "食事", "stay" => "宿泊", "transport" => "移動", "other" => "その他" } %>
+
+<div class="min-h-screen bg-[#F4F1EB] pb-8">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to "← 戻る", trips_path, class: "text-sm text-[#8B7355]" %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]"><%= @trip.name %></h1>
+    <% if active_tab == "schedule" %>
+      <%= link_to "+ 追加", new_trip_spot_path(@trip),
+        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full" %>
+    <% elsif active_tab == "log" %>
+      <%= link_to "+ 投稿", new_trip_log_path(@trip),
+        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full" %>
+    <% else %>
+      <div class="w-10"></div>
+    <% end %>
+  </div>
+
+  <%# 旅行情報カード %>
+  <div class="px-3 pt-3">
+    <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4">
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-xs text-[#8B7355]">
+          <%= @trip.start_date.strftime("%-m月%-d日") %>〜<%= @trip.end_date.strftime("%-m月%-d日") %>
+          ・ <%= @trip.pax %>名
+        </p>
+        <% if Date.today < @trip.start_date %>
+          <span class="text-xs font-semibold bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+            あと<%= (@trip.start_date - Date.today).to_i %>日
+          </span>
+        <% elsif Date.today <= @trip.end_date %>
+          <span class="text-xs font-semibold bg-[#1B2A4A] text-[#C9A84C] px-2 py-1 rounded-full">
+            旅行中
+          </span>
+        <% else %>
+          <span class="text-xs font-semibold bg-gray-100 text-gray-500 px-2 py-1 rounded-full">
+            完了
+          </span>
+        <% end %>
+      </div>
+      <div class="flex justify-between text-xs text-[#8B7355] mb-1">
+        <span>予算</span>
+        <span class="font-semibold" style="color: <%= @trip.budget_percentage < 50 ? '#22c55e' : @trip.budget_percentage < 80 ? '#C9A84C' : '#ef4444' %>">
+          ¥<%= @trip.total_spent.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+          / ¥<%= @trip.budget.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+        </span>
+      </div>
+      <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden">
+        <div class="h-1.5 rounded-full"
+          style="width: <%= [@trip.budget_percentage, 100].min %>%;
+                 background-color: <%= @trip.budget_percentage < 50 ? '#22c55e' : @trip.budget_percentage < 80 ? '#C9A84C' : '#ef4444' %>">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# タブバー %>
+  <div class="px-3 pt-3">
+    <div class="flex bg-[#EAE6DC] rounded-xl p-1 gap-1">
+      <% [["schedule", "Schedule"], ["log", "Log"], ["budget", "Budget"], ["info", "Info"]].each do |tab, label| %>
+        <%= link_to label, trip_path(@trip, tab: tab),
+          class: "flex-1 text-center text-xs font-semibold py-2 rounded-lg transition-all #{active_tab == tab ? 'bg-white text-[#1B2A4A] shadow-sm' : 'text-[#8B7355]'}" %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# タブコンテンツ %>
+  <div class="px-3 py-3">
+
+    <%# ====== Schedule タブ ====== %>
+    <% if active_tab == "schedule" %>
+
+      <% if @spots.any? %>
+        <% @spots.group_by(&:date).each do |date, spots| %>
+          <p class="text-xs font-semibold text-[#8B7355] py-2 mt-1">
+            Day <%= (date - @trip.start_date).to_i + 1 %> —
+            <%= date.strftime("%-m月%-d日（%a）") %>
+          </p>
+          <div class="relative pl-6">
+            <div class="absolute left-2 top-0 bottom-0 w-px bg-[#EAE6DC]"></div>
+            <% spots.each do |spot| %>
+              <% if spot.transport? %>
+                <div class="relative mb-2">
+                  <div class="absolute -left-4 top-3 w-2.5 h-2.5 rounded-full bg-[#C4BFB5] border-2 border-[#F4F1EB]"></div>
+                  <div class="bg-[#EAE6DC] rounded-lg px-3 py-2">
+                    <div class="flex justify-between items-center">
+                      <div>
+                        <p class="text-xs font-semibold text-[#8B7355]"><%= spot.name %></p>
+                        <p class="text-xs text-[#C4BFB5]">約<%= spot.duration %>分</p>
+                      </div>
+                      <p class="text-xs text-[#C4BFB5]">¥<%= spot.cost || 0 %></p>
+                    </div>
+                  </div>
+                </div>
+              <% else %>
+                <div class="relative mb-2">
+                  <div class="absolute -left-4 top-3 w-2.5 h-2.5 rounded-full border-2 border-[#F4F1EB]"
+                    style="background-color: <%= spot.sightseeing? ? '#2D7A5F' : spot.food? ? '#C9A84C' : spot.stay? ? '#3b82f6' : '#8B5CF6' %>">
+                  </div>
+                  <%= link_to edit_trip_spot_path(@trip, spot),
+                    class: "block bg-white rounded-xl border border-[#EAE6DC] px-3 py-2.5" do %>
+                    <div class="flex justify-between items-center">
+                      <div>
+                        <p class="text-sm font-bold text-[#1B2A4A]"><%= spot.name %></p>
+                        <p class="text-xs text-[#8B7355] mt-0.5">
+                          <%= spot.start_time.strftime("%H:%M") %>
+                          <% if spot.duration.present? %>
+                            〜<%= (spot.start_time + spot.duration.minutes).strftime("%H:%M") %>
+                          <% end %>
+                          ・ <%= category_labels[spot.category] || spot.category %>
+                        </p>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-xs font-semibold text-[#8B7355]">¥<%= spot.cost || 0 %></p>
+                        <% if spot.location_url.present? %>
+                          <p class="text-xs text-[#2D7A5F] mt-0.5">地図 →</p>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-16">
+          <p class="text-[#8B7355] text-sm mb-4">予定がまだありません</p>
+          <%= link_to "+ 最初の予定を追加", new_trip_spot_path(@trip),
+            class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl" %>
+        </div>
+      <% end %>
+
+    <%# ====== Budget タブ ====== %>
+    <% elsif active_tab == "budget" %>
+
+      <%# 信号機アラート %>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
+          style="background: <%= @trip.budget_percentage < 50 ? '#C8DDD5' : @trip.budget_percentage < 80 ? '#FDF3DC' : '#FDECEA' %>">
+          <div class="w-4 h-4 rounded-full"
+            style="background: <%= @trip.budget_percentage < 50 ? '#2D7A5F' : @trip.budget_percentage < 80 ? '#C9A84C' : '#C0392B' %>">
+          </div>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-bold"
+            style="color: <%= @trip.budget_percentage < 50 ? '#1A5C3A' : @trip.budget_percentage < 80 ? '#92640A' : '#991b1b' %>">
+            <%= @trip.budget_percentage < 50 ? "余裕あり！このペースで大丈夫です" : @trip.budget_percentage < 80 ? "そろそろ注意して使いましょう" : "予算オーバー！支出を見直して" %>
+          </p>
+          <p class="text-xs text-[#8B7355] mt-0.5">
+            残り ¥<%= @trip.remaining_budget.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+            ・ <%= @trip.budget_percentage %>% 使用
+          </p>
+          <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden mt-2">
+            <div class="h-1.5 rounded-full"
+              style="width: <%= [@trip.budget_percentage, 100].min %>%;
+                     background: <%= @trip.budget_percentage < 50 ? '#2D7A5F' : @trip.budget_percentage < 80 ? '#C9A84C' : '#C0392B' %>">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <%# カテゴリー別支出 %>
+      <% category_totals = @trip.expenses.group(:category).sum(:amount) %>
+      <% if category_totals.any? %>
+        <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+          <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-3">— カテゴリー別支出 —</p>
+          <% expense_colors = { "food" => "#C9A84C", "transport" => "#1B2A4A", "stay" => "#3b82f6", "souvenir" => "#8B5CF6", "other" => "#C4BFB5" } %>
+          <% expense_labels = { "food" => "食費", "transport" => "交通費", "stay" => "宿泊費", "souvenir" => "お土産", "other" => "その他" } %>
+          <% category_totals.each do |cat, amount| %>
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background: <%= expense_colors[cat] || '#C4BFB5' %>"></div>
+              <span class="text-xs text-[#666] flex-1"><%= expense_labels[cat] || cat %></span>
+              <span class="text-xs font-semibold text-[#1B2A4A]">
+                ¥<%= amount.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+              </span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# 割り勘 %>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+        <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 割り勘 —</p>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-2xl font-black text-[#1B2A4A]">
+              ¥<%= (@trip.total_spent.to_f / @trip.pax).round.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+            </p>
+            <p class="text-xs text-[#8B7355]">1人あたり（現在の支出）</p>
+          </div>
+          <p class="text-sm text-[#8B7355]"><%= @trip.pax %>名で割り勘</p>
+        </div>
+      </div>
+
+      <%# 支出記録フォーム %>
+      <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 支出を記録 —</p>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3">
+        <%= form_with model: [@trip, @expense], class: "space-y-3" do |f| %>
+          <%= f.number_field :amount, min: 1, placeholder: "金額を入力...",
+            class: "w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+          <div class="flex gap-2 flex-wrap">
+            <% [["交通", "transport"], ["食費", "food"], ["宿泊", "stay"], ["お土産", "souvenir"], ["その他", "other"]].each do |label, value| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :category, value, class: "hidden peer" %>
+                <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold px-3 py-1.5 rounded-full block">
+                  <%= label %>
+                </span>
+              </label>
+            <% end %>
+          </div>
+          <%= f.text_field :memo, placeholder: "メモ（任意）",
+            class: "w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+          <%= f.submit "記録する",
+            class: "w-full bg-[#1B2A4A] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer" %>
+        <% end %>
+      </div>
+
+      <%# 支出一覧 %>
+      <% if @expenses.any? %>
+        <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">— 支出履歴 —</p>
+        <% @expenses.each do |expense| %>
+          <div class="bg-white rounded-xl border border-[#EAE6DC] px-4 py-3 mb-2 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-[#1B2A4A]">
+                ¥<%= expense.amount.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+              </p>
+              <p class="text-xs text-[#8B7355]">
+                <%= { "food" => "食費", "transport" => "交通費", "stay" => "宿泊費", "souvenir" => "お土産", "other" => "その他" }[expense.category] %>
+                <% if expense.memo.present? %> ・ <%= expense.memo %><% end %>
+              </p>
+            </div>
+            <%= button_to "削除", trip_expense_path(@trip, expense), method: :delete,
+              data: { turbo_confirm: "削除しますか？" },
+              class: "text-xs text-red-400 bg-transparent border-none cursor-pointer" %>
+          </div>
+        <% end %>
+      <% end %>
+
+    <%# ====== Info タブ ====== %>
+    <% elsif active_tab == "info" %>
+
+      <%# --- ドキュメントセクション --- %>
+      <% doc_icons = { "flight" => "✈", "hotel" => "🏨", "car_rental" => "🚗", "other" => "📄" } %>
+      <% doc_labels = { "flight" => "フライト", "hotel" => "ホテル", "car_rental" => "レンタカー", "other" => "その他" } %>
+      <% doc_colors = { "flight" => "#1B2A4A", "hotel" => "#2D7A5F", "car_rental" => "#C9A84C", "other" => "#8B7355" } %>
+
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-xs font-semibold text-[#8B7355] tracking-widest">— 旅程情報 —</p>
+        <%= link_to "+ 追加", new_trip_document_path(@trip),
+          class: "text-xs font-bold text-[#1B2A4A]" %>
+      </div>
+
+      <% if @documents.any? %>
+        <div class="space-y-2 mb-5">
+          <% @documents.each do |doc| %>
+            <div class="bg-white rounded-xl border border-[#EAE6DC] px-4 py-3 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-base"
+                style="background: <%= doc_colors[doc.category] %>18">
+                <%= doc_icons[doc.category] %>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold" style="color: <%= doc_colors[doc.category] %>">
+                    <%= doc_labels[doc.category] %>
+                  </span>
+                </div>
+                <p class="text-sm font-bold text-[#1B2A4A] truncate"><%= doc.title %></p>
+                <p class="text-xs text-[#8B7355]">
+                  <% if doc.date.present? %>
+                    <%= doc.date.strftime("%-m/%-d") %>
+                    <% if doc.end_date.present? %>〜<%= doc.end_date.strftime("%-m/%-d") %><% end %>
+                  <% end %>
+                  <% if doc.detail.present? %> ・ <%= doc.detail %><% end %>
+                </p>
+                <% if doc.memo.present? %>
+                  <p class="text-xs text-[#C4BFB5] mt-0.5 truncate"><%= doc.memo %></p>
+                <% end %>
+              </div>
+              <%= button_to "×", trip_document_path(@trip, doc), method: :delete,
+                data: { turbo_confirm: "削除しますか？" },
+                class: "text-sm text-[#C4BFB5] bg-transparent border-none cursor-pointer flex-shrink-0" %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-white rounded-xl border border-[#EAE6DC] px-4 py-4 mb-5 text-center">
+          <p class="text-xs text-[#C4BFB5]">フライト・ホテル情報を追加しよう</p>
+        </div>
+      <% end %>
+
+      <%# --- チェックリストセクション --- %>
+      <%# 進捗バー %>
+      <% total = @checklist_items.count %>
+      <% done_count = @checklist_items.count(&:done) %>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] px-4 py-3 mb-3">
+        <div class="flex justify-between text-xs text-[#8B7355] mb-1">
+          <span>旅行準備チェック</span>
+          <span class="font-bold text-[#1B2A4A]"><%= done_count %>/<%= total %></span>
+        </div>
+        <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden">
+          <div class="h-1.5 bg-[#1B2A4A] rounded-full"
+            style="width: <%= total > 0 ? (done_count.to_f / total * 100).round : 0 %>%"></div>
+        </div>
+      </div>
+
+      <%# 項目追加フォーム %>
+      <div class="bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-4">
+        <%= form_with model: [@trip, @checklist_item], class: "space-y-3" do |f| %>
+          <div class="flex gap-2">
+            <%= f.text_field :content, placeholder: "項目を追加...",
+              class: "flex-1 bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+            <%= f.submit "+ 追加",
+              class: "bg-[#1B2A4A] text-white font-bold px-4 py-2 rounded-xl text-sm cursor-pointer whitespace-nowrap" %>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <% [["予約・手配", "booking"], ["持ち物", "items"], ["その他", "other"]].each do |label, value| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :category, value, class: "hidden peer" %>
+                <span class="peer-checked:bg-[#1B2A4A] peer-checked:text-white bg-[#F4F1EB] border border-[#DDD8CE] text-[#8B7355] text-xs font-semibold px-3 py-1.5 rounded-full block">
+                  <%= label %>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <%# カテゴリーごとに表示 %>
+      <% item_labels = { "booking" => "予約・手配", "items" => "持ち物", "other" => "その他" } %>
+      <% @checklist_items.group_by(&:category).each do |category, items| %>
+        <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-2">
+          <%= item_labels[category] || category %>
+        </p>
+        <div class="bg-white rounded-2xl border border-[#EAE6DC] px-4 py-1 mb-4">
+          <% items.each do |item| %>
+            <div class="flex items-center gap-3 py-2.5 border-b border-[#F4F1EB] last:border-none">
+              <%= form_with model: [@trip, item], method: :patch, class: "flex-shrink-0" do |f| %>
+                <%= f.check_box :done, checked: item.done,
+                  onchange: "this.form.submit()",
+                  class: "w-4 h-4 rounded accent-[#1B2A4A] cursor-pointer" %>
+                <%= f.hidden_field :content, value: item.content %>
+                <%= f.hidden_field :category, value: item.category %>
+              <% end %>
+              <span class="text-sm flex-1 <%= item.done ? 'line-through text-[#C4BFB5]' : 'text-[#1B2A4A]' %>">
+                <%= item.content %>
+              </span>
+              <%= button_to "×", trip_checklist_item_path(@trip, item), method: :delete,
+                class: "text-xs text-[#C4BFB5] bg-transparent border-none cursor-pointer" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if @checklist_items.empty? %>
+        <div class="text-center py-8">
+          <p class="text-[#8B7355] text-sm">まだ項目がありません</p>
+        </div>
+      <% end %>
+
+      <%# 旅行設定リンク %>
+      <div class="mt-4 space-y-2">
+        <%= link_to edit_trip_path(@trip),
+          class: "flex items-center justify-between bg-white rounded-xl border border-[#EAE6DC] px-4 py-3" do %>
+          <p class="text-sm font-semibold text-[#1B2A4A]">旅行情報を編集</p>
+          <span class="text-[#8B7355]">→</span>
+        <% end %>
+        <%= link_to share_trip_path(@trip),
+          class: "flex items-center justify-between bg-white rounded-xl border border-[#EAE6DC] px-4 py-3" do %>
+          <p class="text-sm font-semibold text-[#1B2A4A]">共有リンク</p>
+          <span class="text-[#8B7355]">→</span>
+        <% end %>
+        <%= button_to "この旅行を削除する", trip_path(@trip), method: :delete,
+          data: { turbo_confirm: "本当に削除しますか？" },
+          class: "w-full text-xs text-red-400 bg-transparent border border-red-200 rounded-xl py-2.5 cursor-pointer" %>
+      </div>
+
+    <%# ====== Log タブ ====== %>
+    <% elsif active_tab == "log" %>
+      <% log_cat_labels = { "sightseeing" => "観光", "food" => "食事", "activity" => "アクティビティ", "stay" => "宿泊", "other" => "その他" } %>
+      <% log_cat_colors = { "sightseeing" => "#2D7A5F", "food" => "#C9A84C", "activity" => "#8B5CF6", "stay" => "#3b82f6", "other" => "#C4BFB5" } %>
+
+      <% if @logs.any? %>
+        <% @logs.group_by(&:date).each do |date, logs| %>
+          <p class="text-xs font-semibold text-[#8B7355] py-2 mt-1">
+            <%= date.strftime("%-m月%-d日（%a）") %>
+          </p>
+          <% logs.each do |log| %>
+            <%= link_to trip_log_path(@trip, log), class: "block mb-3" do %>
+              <div class="bg-white rounded-2xl border border-[#EAE6DC] overflow-hidden">
+                <% if log.photos.attached? %>
+                  <div class="flex gap-0.5 h-36 overflow-hidden">
+                    <% log.photos.first(3).each_with_index do |photo, i| %>
+                      <% width_class = log.photos.count == 1 ? "w-full" : log.photos.count == 2 ? "w-1/2" : i == 0 ? "w-1/2" : "w-1/4" %>
+                      <%= image_tag photo, class: "#{width_class} h-full object-cover flex-shrink-0" %>
+                    <% end %>
+                  </div>
+                <% end %>
+                <div class="px-3 py-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-sm font-bold text-[#1B2A4A] leading-snug flex-1"><%= log.title %></p>
+                    <% if log.category.present? %>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
+                        style="color: <%= log_cat_colors[log.category] || '#8B7355' %>; background: <%= (log_cat_colors[log.category] || '#8B7355') + '18' %>">
+                        <%= log_cat_labels[log.category] || log.category %>
+                      </span>
+                    <% end %>
+                  </div>
+                  <div class="flex items-center gap-3 mt-1">
+                    <% if log.location.present? %>
+                      <p class="text-xs text-[#8B7355]"><%= log.location %></p>
+                    <% end %>
+                    <% if log.amount.present? %>
+                      <p class="text-xs text-[#8B7355]">¥<%= log.amount.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %></p>
+                    <% end %>
+                  </div>
+                  <% if log.body.present? %>
+                    <p class="text-xs text-[#8B7355] mt-1 line-clamp-2"><%= log.body %></p>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <div class="text-center py-16">
+          <p class="text-[#1B2A4A] font-bold text-sm mb-1">旅のログ</p>
+          <p class="text-[#8B7355] text-xs mb-6">写真や感想を記録しよう</p>
+          <%= link_to "最初のログを投稿する", new_trip_log_path(@trip),
+            class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl" %>
+        </div>
+      <% end %>
+
+    <% else %>
+    <% end %>
+
+  </div>
+</div>

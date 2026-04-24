@@ -1,0 +1,68 @@
+<div class="min-h-screen bg-[#F4F1EB]">
+
+  <%# ヘッダー %>
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <h1 class="text-xl font-black text-[#1B2A4A] tracking-tight">
+      Voya<span class="text-[#C9A84C]">log</span>
+    </h1>
+    <%= link_to "＋ 新規旅行作成", new_trip_path,
+      class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-2 rounded-full" %>
+  </div>
+
+  <div class="px-3 py-4">
+    <p class="text-xs font-semibold text-[#8B7355] tracking-widest mb-3">旅行一覧</p>
+
+    <%# 旅行一覧 %>
+    <% if @trips.any? %>
+      <% @trips.each do |trip| %>
+        <%= link_to trip_path(trip), class: "block bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3" do %>
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <p class="text-sm font-bold text-[#1B2A4A]"><%= trip.name %></p>
+              <p class="text-xs text-[#8B7355] mt-0.5">
+                <%= trip.start_date.strftime("%-m月%-d日") %>〜<%= trip.end_date.strftime("%-m月%-d日") %>
+                ・ <%= trip.pax %>名
+              </p>
+            </div>
+            <%# バッジ %>
+            <% if Date.today < trip.start_date %>
+              <span class="text-xs font-semibold bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
+                あと<%= (trip.start_date - Date.today).to_i %>日
+              </span>
+            <% elsif Date.today <= trip.end_date %>
+              <span class="text-xs font-semibold bg-[#1B2A4A] text-[#C9A84C] px-2 py-1 rounded-full">
+                旅行中
+              </span>
+            <% else %>
+              <span class="text-xs font-semibold bg-gray-100 text-gray-500 px-2 py-1 rounded-full">
+                終了
+              </span>
+            <% end %>
+          </div>
+
+          <%# 予算バー %>
+          <div class="flex justify-between text-xs text-[#8B7355] mb-1">
+            <span>予算使用率</span>
+            <span class="font-semibold">
+              ¥<%= trip.total_spent.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+              / ¥<%= trip.budget.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse %>
+            </span>
+          </div>
+          <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden">
+            <div class="h-1.5 rounded-full transition-all"
+              style="width: <%= [trip.budget_percentage, 100].min %>%;
+                     background-color: <%= trip.budget_percentage < 50 ? '#22c55e' : trip.budget_percentage < 80 ? '#C9A84C' : '#ef4444' %>">
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="text-center py-16">
+        <p class="text-[#8B7355] text-sm mb-4">まだ旅行がありません</p>
+        <%= link_to "＋ 新規旅行作成", new_trip_path,
+          class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl" %>
+      </div>
+    <% end %>
+  </div>
+
+</div>
