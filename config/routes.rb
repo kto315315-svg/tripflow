@@ -2,7 +2,11 @@ Rails.application.routes.draw do
   devise_for :users
 
   resources :trips do
-    resources :spots
+    resources :spots do
+      member do
+        patch :toggle
+      end
+    end
     resources :logs, only: [:new, :create, :show, :edit, :update, :destroy]
     resources :documents, only: [:new, :create, :destroy]
     resources :checklist_items, only: [:index, :create, :update, :destroy]

@@ -47,6 +47,7 @@ class TripsController < ApplicationController
   end
 
   def live
+    @today_spots = @trip.spots.where(date: Date.today).reorder(:start_time)
   end
 
   def review

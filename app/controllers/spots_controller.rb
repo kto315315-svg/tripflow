@@ -1,7 +1,7 @@
 class SpotsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_trip
-  before_action :set_spot, only: [:edit, :update, :destroy]
+  before_action :set_spot, only: [:edit, :update, :destroy, :toggle]
 
   def index
     @spots = @trip.spots.order(:start_time)
@@ -34,6 +34,11 @@ class SpotsController < ApplicationController
   def destroy
     @spot.destroy
     redirect_to trip_path(@trip, tab: "schedule"), notice: "削除しました"
+  end
+
+  def toggle
+    @spot.update(completed: !@spot.completed)
+    redirect_to live_trip_path(@trip)
   end
 
   private

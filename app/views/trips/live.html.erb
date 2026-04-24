@@ -1,0 +1,35 @@
+<div class="min-h-screen bg-[#F4F1EB] pb-16">
+  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
+    <%= link_to trip_path(@trip, tab: "schedule"), class: "text-sm text-[#8B7355]" do %>
+      ← 戻る
+    <% end %>
+    <h1 class="text-sm font-bold text-[#1B2A4A]">実行モード</h1>
+    <p class="text-xs text-[#C9A84C] font-bold">TODAY</p>
+  </div>
+
+  <div class="px-3 py-4">
+    <% if @today_spots.any? %>
+      <% @today_spots.each do |spot| %>
+        <div class="bg-white rounded-xl border border-[#EAE6DC] px-4 py-3 mb-2 flex items-center gap-3">
+          <%= form_with url: toggle_trip_spot_path(@trip, spot), method: :patch do |f| %>
+            <%= f.check_box :completed, checked: spot.completed,
+              onchange: "this.form.submit()",
+              class: "w-5 h-5 rounded accent-[#1B2A4A] cursor-pointer" %>
+          <% end %>
+          <div class="flex-1 <%= spot.completed? ? 'opacity-40 line-through' : '' %>">
+            <p class="text-sm font-bold text-[#1B2A4A]"><%= spot.name %></p>
+            <p class="text-xs text-[#8B7355]">
+              <%= spot.start_time.strftime("%H:%M") %>
+              <% if spot.category.present? %>・<%= spot.category %><% end %>
+            </p>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-20">
+        <p class="text-[#1B2A4A] font-bold text-sm mb-1">今日の予定はありません</p>
+        <p class="text-[#8B7355] text-xs">Scheduleから予定を追加してみよう</p>
+      </div>
+    <% end %>
+  </div>
+</div>

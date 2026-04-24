@@ -72,6 +72,13 @@
     <%# ====== Schedule タブ ====== %>
     <% if active_tab == "schedule" %>
 
+      <% if Date.today.between?(@trip.start_date, @trip.end_date) %>
+        <%= link_to live_trip_path(@trip),
+          class: "block w-full text-center bg-[#1B2A4A] text-[#C9A84C] text-sm font-bold py-3 rounded-xl mb-4" do %>
+          今日の予定を実行する →
+        <% end %>
+      <% end %>
+
       <% if @spots.any? %>
         <% @spots.group_by(&:date).each do |date, spots| %>
           <p class="text-xs font-semibold text-[#8B7355] py-2 mt-1">
