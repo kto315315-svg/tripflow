@@ -16,6 +16,9 @@
     <% if @trips.any? %>
       <% @trips.each do |trip| %>
         <%= link_to trip_path(trip), class: "block bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3" do %>
+          <% if trip.cover_photo.attached? %>
+            <%= image_tag trip.cover_photo.variant(resize_to_fill: [300, 150]), class: "w-full h-24 object-cover rounded-xl mb-3" %>
+          <% end %>
           <div class="flex items-start justify-between mb-2">
             <div>
               <p class="text-sm font-bold text-[#1B2A4A]"><%= trip.name %></p>

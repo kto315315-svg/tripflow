@@ -1,7 +1,7 @@
 class TripsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_trip, only: [:show, :edit, :update, :destroy, :live, :review, :share, :copy_text]
-  before_action :authorize_trip!, only: [:show, :edit, :update, :destroy, :live, :review, :share, :copy_text]
+  before_action :set_trip, only: [ :show, :edit, :update, :destroy, :live, :review, :share, :copy_text ]
+  before_action :authorize_trip!, only: [ :show, :edit, :update, :destroy, :live, :review, :share, :copy_text ]
 
   def index
     @trips = current_user.trips.order(start_date: :asc)
@@ -81,6 +81,6 @@ class TripsController < ApplicationController
   end
 
   def trip_params
-    params.require(:trip).permit(:name, :start_date, :end_date, :budget, :pax)
+    params.require(:trip).permit(:name, :start_date, :end_date, :budget, :pax, :cover_photo)
   end
 end

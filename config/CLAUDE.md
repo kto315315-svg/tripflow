@@ -67,11 +67,11 @@ User
 - [x] Trip詳細を4タブ構成に変更（Schedule / Log / Budget / Info）
 - [x] Logモデル・体験記録CRUD・写真アップロード（ActiveStorage）
 - [x] Documentモデル（Infoタブ内 フライト/ホテル/レンタカー管理）
-- [ ] Timeline画面（全旅行横断ログ一覧）
-- [ ] 下部タブバー（Trips / Timeline）
-- [ ] 実行モード（Scheduleタブ内）
-- [ ] UIの全体調整（カバー写真・フラッシュ等）
-- [ ] Render.com デプロイ
+- [x] Timeline画面（全旅行横断ログ一覧）
+- [x] 下部タブバー（Trips / Timeline）
+- [x] 実行モード（Scheduleタブ内）
+- [x] UIの全体調整（カバー写真・フラッシュ等）
+- [x] Render.com デプロイ
 
 
 ## 将来のv2機能（今回は対象外）
