@@ -7,6 +7,7 @@ class Trip < ApplicationRecord
   has_many :checklist_items, dependent: :destroy
   has_many :logs, dependent: :destroy
   has_many :documents, dependent: :destroy
+  has_many :notifications, dependent: :destroy
   has_one_attached :cover_photo
 
   # バリデーション

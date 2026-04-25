@@ -1,7 +1,10 @@
 class SpotsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_trip
-  before_action :set_spot, only: [:edit, :update, :destroy, :toggle]
+  before_action :set_spot, only: [ :show, :edit, :update, :destroy, :toggle ]
+
+  def show
+  end
 
   def index
     @spots = @trip.spots.order(:start_time)

@@ -11,7 +11,7 @@
           <%= link_to trip_log_path(log.trip, log), class: "block mb-3" do %>
             <div class="bg-white rounded-2xl border border-[#EAE6DC] overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:scale-[1.02] animate-slide-up">
               <% if log.photos.attached? %>
-                <%= image_tag log.photos.first, class: "w-full h-32 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105" %>
+                <%= image_tag log.photos.first.variant(:thumb), class: "w-full h-32 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105" %>
               <% end %>
               <div class="px-3 py-2.5">
                 <p class="text-xs text-[#8B7355] mb-0.5">

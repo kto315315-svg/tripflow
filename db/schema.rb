@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_25_144412) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_25_145122) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -85,6 +85,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_25_144412) do
     t.index ["trip_id"], name: "index_logs_on_trip_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "message"
+    t.datetime "read_at"
+    t.datetime "scheduled_at"
+    t.string "title"
+    t.integer "trip_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["trip_id"], name: "index_notifications_on_trip_id"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "spots", force: :cascade do |t|
     t.string "category"
     t.boolean "completed", default: false
@@ -132,6 +145,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_25_144412) do
   add_foreign_key "documents", "trips"
   add_foreign_key "expenses", "trips"
   add_foreign_key "logs", "trips"
+  add_foreign_key "notifications", "trips"
+  add_foreign_key "notifications", "users"
   add_foreign_key "spots", "trips"
   add_foreign_key "trips", "users"
 end

@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  trip: one
+  title: MyString
+  message: MyString
+  read_at: 2026-04-25 23:51:22
+  scheduled_at: 2026-04-25 23:51:22
+
+two:
+  user: two
+  trip: two
+  title: MyString
+  message: MyString
+  read_at: 2026-04-25 23:51:22
+  scheduled_at: 2026-04-25 23:51:22

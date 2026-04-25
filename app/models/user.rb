@@ -3,4 +3,5 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_many :trips, dependent: :destroy
+  has_many :notifications, dependent: :destroy
 end
