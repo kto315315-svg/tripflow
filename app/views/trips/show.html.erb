@@ -9,10 +9,10 @@
     <h1 class="text-sm font-bold text-[#1B2A4A]"><%= @trip.name %></h1>
     <% if active_tab == "schedule" %>
       <%= link_to "+ 追加", new_trip_spot_path(@trip),
-        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full" %>
+        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full active:bg-[#2A3A5A] transition-colors" %>
     <% elsif active_tab == "log" %>
       <%= link_to "+ 投稿", new_trip_log_path(@trip),
-        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full" %>
+        class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-1.5 rounded-full active:bg-[#2A3A5A] transition-colors" %>
     <% else %>
       <div class="w-10"></div>
     <% end %>
@@ -61,7 +61,7 @@
     <div class="flex bg-[#EAE6DC] rounded-xl p-1 gap-1">
       <% [["schedule", "Schedule"], ["log", "Log"], ["budget", "Budget"], ["info", "Info"]].each do |tab, label| %>
         <%= link_to label, trip_path(@trip, tab: tab),
-          class: "flex-1 text-center text-xs font-semibold py-2 rounded-lg transition-all #{active_tab == tab ? 'bg-white text-[#1B2A4A] shadow-sm' : 'text-[#8B7355]'}" %>
+          class: "flex-1 text-center text-xs font-semibold py-2 rounded-lg #{active_tab == tab ? 'bg-white text-[#1B2A4A] shadow-sm' : 'text-[#8B7355]'} active:bg-gray-50 transition-colors" %>
       <% end %>
     </div>
   </div>

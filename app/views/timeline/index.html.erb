@@ -9,9 +9,9 @@
         <p class="text-xs font-semibold text-[#8B7355] tracking-widest py-2">— <%= month %> —</p>
         <% logs.each do |log| %>
           <%= link_to trip_log_path(log.trip, log), class: "block mb-3" do %>
-            <div class="bg-white rounded-2xl border border-[#EAE6DC] overflow-hidden">
+            <div class="bg-white rounded-2xl border border-[#EAE6DC] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <% if log.photos.attached? %>
-                <%= image_tag log.photos.first, class: "w-full h-40 object-cover" %>
+                <%= image_tag log.photos.first, class: "w-full h-32 object-cover rounded-t-2xl" %>
               <% end %>
               <div class="px-3 py-2.5">
                 <p class="text-xs text-[#8B7355] mb-0.5">
@@ -28,8 +28,14 @@
       <% end %>
     <% else %>
       <div class="text-center py-20">
-        <p class="text-[#1B2A4A] font-bold text-sm mb-1">ログがまだありません</p>
-        <p class="text-[#8B7355] text-xs">旅の体験を記録してみよう</p>
+        <div class="w-16 h-16 bg-[#F4F1EB] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#EAE6DC]">
+          📝
+        </div>
+        <p class="text-[#1B2A4A] font-bold text-sm mb-1">まだログがありません</p>
+        <p class="text-[#8B7355] text-xs mb-4">旅の体験を記録してみよう</p>
+        <%= link_to trips_path, class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl active:bg-[#A8903C] transition-colors" do %>
+          旅行を作成して記録を始める →
+        <% end %>
       </div>
     <% end %>
   </div>
