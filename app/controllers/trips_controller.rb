@@ -81,6 +81,6 @@ class TripsController < ApplicationController
   end
 
   def trip_params
-    params.require(:trip).permit(:name, :start_date, :end_date, :budget, :pax, :cover_photo)
+    params.require(:trip).permit(:name, :start_date, :end_date, :budget, :pax, :cover_photo, :split_bill_enabled)
   end
 end

@@ -45,6 +45,16 @@
       </div>
 
       <div>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <%= f.check_box :split_bill_enabled, class: "w-4 h-4 text-[#1B2A4A] border-[#DDD8CE] rounded focus:ring-[#C9A84C] focus:ring-2" %>
+          <div>
+            <span class="text-xs font-semibold text-[#8B7355] tracking-wider">割り勘機能を有効にする</span>
+            <p class="text-xs text-[#C4BFB5] mt-0.5">Budgetタブで1人あたりの金額を表示します</p>
+          </div>
+        </label>
+      </div>
+
+      <div>
         <label class="text-xs font-semibold text-[#8B7355] tracking-wider">総予算（円）</label>
         <%= f.number_field :budget, min: 1,
           class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
