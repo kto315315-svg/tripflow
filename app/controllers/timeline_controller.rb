@@ -5,7 +5,7 @@ class TimelineController < ApplicationController
     @logs = Log
       .joins(:trip)
       .where(trips: { user_id: current_user.id })
-      .includes(:photos, :trip)
+      .includes(:trip)
       .order(date: :desc, created_at: :desc)
   end
 end
