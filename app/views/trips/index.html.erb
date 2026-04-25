@@ -6,7 +6,7 @@
       Voya<span class="text-[#C9A84C]">log</span>
     </h1>
     <%= link_to "＋ 新規旅行作成", new_trip_path,
-      class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-2 rounded-full active:bg-[#2A3A5A] transition-colors" %>
+      class: "bg-[#1B2A4A] text-white text-xs font-bold px-3 py-2 rounded-full active:bg-[#2A3A5A] transition-all duration-200 active:scale-95 hover:shadow-lg" %>
   </div>
 
   <div class="px-3 py-4">
@@ -15,7 +15,7 @@
     <%# 旅行一覧 %>
     <% if @trips.any? %>
       <% @trips.each do |trip| %>
-        <%= link_to trip_path(trip), class: "block bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3 shadow-sm hover:shadow-md transition-shadow" do %>
+        <%= link_to trip_path(trip), class: "block bg-white rounded-2xl border border-[#EAE6DC] p-4 mb-3 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-[1.02] animate-slide-up" do %>
           <% if trip.cover_photo.attached? %>
             <%= image_tag trip.cover_photo.variant(resize_to_fill: [300, 150]), class: "w-full h-24 object-cover rounded-xl mb-3" %>
           <% end %>
@@ -63,7 +63,7 @@
       <div class="text-center py-16">
         <p class="text-[#8B7355] text-sm mb-4">まだ旅行がありません</p>
         <%= link_to "＋ 新規旅行作成", new_trip_path,
-          class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl active:bg-[#A8903C] transition-colors" %>
+          class: "bg-[#C9A84C] text-white text-sm font-bold px-6 py-3 rounded-xl active:bg-[#A8903C] transition-all duration-200 active:scale-95 hover:shadow-lg" %>
       </div>
     <% end %>
   </div>
