@@ -1,64 +1,86 @@
 <div class="min-h-screen bg-[#F4F1EB]">
 
-  <%# ヘッダー %>
-  <div class="bg-white border-b border-[#EAE6DC] px-4 py-3 flex items-center justify-between">
-    <%= link_to "← 戻る", trips_path, class: "text-sm text-[#8B7355]" %>
-    <h1 class="text-sm font-bold text-[#1B2A4A]">新しい旅を作る</h1>
-    <div class="w-10"></div>
+  <%# プログレスバー %>
+  <div class="px-4 pt-4">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-semibold text-[#8B7355]">旅行情報の入力</span>
+      <span class="text-xs text-[#C9A84C] font-bold">1/2</span>
+    </div>
+    <div class="h-1.5 bg-[#EAE6DC] rounded-full overflow-hidden">
+      <div class="h-1.5 bg-[#C9A84C] rounded-full transition-all duration-500" style="width: 50%"></div>
+    </div>
   </div>
 
   <div class="px-4 py-6">
-    <%= form_with model: @trip, class: "space-y-5" do |f| %>
+    <%= form_with model: @trip, class: "space-y-6" do |f| %>
 
       <%# エラー表示 %>
       <% if @trip.errors.any? %>
-        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 animate-slide-up">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-red-500">⚠️</span>
+            <p class="text-xs font-semibold text-red-700">入力内容を確認してください</p>
+          </div>
           <% @trip.errors.full_messages.each do |msg| %>
-            <p class="text-xs text-red-600"><%= msg %></p>
+            <p class="text-xs text-red-600 ml-6">・<%= msg %></p>
           <% end %>
         </div>
       <% end %>
 
       <%# 旅行名 %>
-      <div>
+      <div class="animate-slide-up" style="animation-delay: 0.1s">
         <label class="text-xs font-semibold text-[#8B7355] tracking-wider">旅行名</label>
         <%= f.text_field :name,
           placeholder: "例：京都・奈良 2泊3日",
-          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+          class: "mt-1 w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] placeholder-[#C4BFB5] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200" %>
       </div>
 
       <%# 日程 %>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs font-semibold text-[#8B7355] tracking-wider">出発日</label>
-          <%= f.date_field :start_date,
-            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+      <div class="animate-slide-up" style="animation-delay: 0.2s">
+        <label class="text-xs font-semibold text-[#8B7355] tracking-wider mb-2 block">日程</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <%= f.date_field :start_date,
+              min: Date.today.strftime("%Y-%m-%d"),
+              class: "w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200" %>
+          </div>
+          <div>
+            <%= f.date_field :end_date,
+              min: Date.today.strftime("%Y-%m-%d"),
+              class: "w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200" %>
+          </div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-[#8B7355] tracking-wider">帰着日</label>
-          <%= f.date_field :end_date,
-            class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
-        </div>
+        <p class="text-xs text-[#C4BFB5] mt-1">出発日は今日以降の日付を選択してください</p>
       </div>
 
       <%# 人数 %>
-      <div>
+      <div class="animate-slide-up" style="animation-delay: 0.3s">
         <label class="text-xs font-semibold text-[#8B7355] tracking-wider">人数</label>
         <%= f.number_field :pax, min: 1, max: 20, value: 2,
-          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+          class: "mt-1 w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200" %>
+        <%# クイック選択 %>
+        <div class="flex gap-2 mt-2">
+          <% [1, 2, 4, 6].each do |num| %>
+            <button type="button"
+              onclick="document.getElementById('trip_pax').value = '<%= num %>'"
+              class="text-xs bg-[#F4F1EB] hover:bg-[#C9A84C] hover:text-white text-[#8B7355] px-3 py-1.5 rounded-full font-semibold transition-all duration-200 active:scale-95">
+              <%= num %>名
+            </button>
+          <% end %>
+        </div>
       </div>
 
       <%# 総予算 %>
-      <div>
+      <div class="animate-slide-up" style="animation-delay: 0.4s">
         <label class="text-xs font-semibold text-[#8B7355] tracking-wider">総予算（円）</label>
         <%= f.number_field :budget, min: 1, placeholder: "例：80000",
-          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A] placeholder-[#C4BFB5]" %>
+          class: "mt-1 w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] placeholder-[#C4BFB5] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200" %>
         <%# クイック選択 %>
         <div class="flex gap-2 mt-2">
           <% [50000, 80000, 100000, 150000].each do |amount| %>
             <button type="button"
               onclick="document.getElementById('trip_budget').value = '<%= amount %>'"
-              class="text-xs bg-[#E1F5EE] text-[#0F6E56] px-3 py-1 rounded-full font-semibold">
+              class="text-xs bg-[#E1F5EE] hover:bg-[#22c55e] hover:text-white text-[#0F6E56] px-3 py-1.5 rounded-full font-semibold transition-all duration-200 active:scale-95">
               <%= amount / 10000 %>万
             </button>
           <% end %>
@@ -66,16 +88,24 @@
       </div>
 
       <%# カバー写真 %>
-      <div>
+      <div class="animate-slide-up" style="animation-delay: 0.5s">
         <label class="text-xs font-semibold text-[#8B7355] tracking-wider">カバー写真（任意）</label>
-        <%= f.file_field :cover_photo,
-          accept: "image/*",
-          class: "mt-1 w-full bg-[#F4F1EB] border border-[#DDD8CE] rounded-xl px-3 py-2.5 text-sm text-[#1B2A4A]" %>
+        <div class="mt-1 relative">
+          <%= f.file_field :cover_photo,
+            accept: "image/*",
+            class: "w-full bg-white border border-[#DDD8CE] rounded-xl px-4 py-3 text-sm text-[#1B2A4A] focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/20 transition-all duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#F4F1EB] file:text-[#8B7355] hover:file:bg-[#C9A84C] hover:file:text-white" %>
+          <div class="absolute right-3 top-3 text-[#C4BFB5] pointer-events-none">
+            📷
+          </div>
+        </div>
+        <p class="text-xs text-[#C4BFB5] mt-1">旅行の雰囲気を表す写真を選んでください</p>
       </div>
 
       <%# 作成ボタン %>
-      <%= f.submit "しおりを作成する →",
-        class: "w-full bg-[#1B2A4A] text-white font-bold py-3 rounded-xl text-sm cursor-pointer mt-2" %>
+      <div class="animate-slide-up pt-4" style="animation-delay: 0.6s">
+        <%= f.submit "しおりを作成する →",
+          class: "w-full bg-[#1B2A4A] hover:bg-[#2A3A5A] text-white font-bold py-4 rounded-xl text-sm transition-all duration-200 active:scale-95 hover:shadow-lg" %>
+      </div>
 
     <% end %>
   </div>
